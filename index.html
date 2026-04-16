@@ -1,0 +1,1445 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <title>皐月賞 2026 消去法サイト</title>
+  <style>
+    :root{
+      --bg:#0b1020;
+      --panel:#131b31;
+      --panel-2:#18233f;
+      --line:#2d3b63;
+      --text:#edf2ff;
+      --muted:#9fb0da;
+      --accent:#63c7ff;
+      --accent-2:#8c7bff;
+      --good:#17c37b;
+      --warn:#f6b73c;
+      --bad:#ff5d73;
+      --shadow:0 12px 28px rgba(0,0,0,.28);
+      --radius:18px;
+    }
+    *{box-sizing:border-box}
+    html,body{
+      margin:0;
+      padding:0;
+      background:linear-gradient(180deg,#09101d 0%, #0d1427 100%);
+      color:var(--text);
+      font-family:-apple-system,BlinkMacSystemFont,"Hiragino Sans","Yu Gothic","Noto Sans JP",sans-serif;
+    }
+    body{
+      min-height:100vh;
+      -webkit-tap-highlight-color:transparent;
+    }
+    .app{
+      width:100%;
+      max-width:880px;
+      margin:0 auto;
+      padding:16px 14px 32px;
+    }
+    .hero{
+      background:linear-gradient(135deg,rgba(99,199,255,.16),rgba(140,123,255,.14));
+      border:1px solid rgba(140,123,255,.18);
+      border-radius:24px;
+      padding:18px 16px;
+      box-shadow:var(--shadow);
+      margin-bottom:14px;
+    }
+    .hero .eyebrow{
+      font-size:12px;
+      color:var(--accent);
+      letter-spacing:.08em;
+      font-weight:700;
+      margin-bottom:6px;
+    }
+    .hero h1{
+      margin:0 0 8px;
+      font-size:28px;
+      line-height:1.18;
+    }
+    .hero p{
+      margin:0;
+      color:var(--muted);
+      font-size:14px;
+      line-height:1.6;
+    }
+
+    .meta-grid{
+      display:grid;
+      grid-template-columns:repeat(2,minmax(0,1fr));
+      gap:10px;
+      margin:14px 0 16px;
+    }
+    .meta-card{
+      background:rgba(255,255,255,.03);
+      border:1px solid rgba(255,255,255,.06);
+      border-radius:16px;
+      padding:12px;
+    }
+    .meta-card .label{
+      font-size:12px;
+      color:var(--muted);
+      margin-bottom:4px;
+    }
+    .meta-card .value{
+      font-size:15px;
+      font-weight:700;
+    }
+
+    .nav{
+      display:grid;
+      grid-template-columns:repeat(3,minmax(0,1fr));
+      gap:8px;
+      position:sticky;
+      top:10px;
+      z-index:20;
+      margin-bottom:14px;
+    }
+    .nav button{
+      appearance:none;
+      border:none;
+      border-radius:16px;
+      padding:14px 10px;
+      background:var(--panel);
+      color:var(--text);
+      font-size:14px;
+      font-weight:800;
+      border:1px solid var(--line);
+      box-shadow:var(--shadow);
+    }
+    .nav button.active{
+      background:linear-gradient(135deg,var(--accent),var(--accent-2));
+      color:#08111d;
+      border-color:transparent;
+    }
+
+    .screen{
+      display:none;
+      animation:fade .18s ease;
+    }
+    .screen.active{
+      display:block;
+    }
+    @keyframes fade{
+      from{opacity:.45; transform:translateY(4px)}
+      to{opacity:1; transform:translateY(0)}
+    }
+
+    .section{
+      background:var(--panel);
+      border:1px solid var(--line);
+      border-radius:20px;
+      box-shadow:var(--shadow);
+      padding:16px;
+      margin-bottom:14px;
+    }
+    .section h2{
+      margin:0 0 10px;
+      font-size:22px;
+      line-height:1.2;
+    }
+    .section h3{
+      margin:0 0 10px;
+      font-size:17px;
+      line-height:1.3;
+    }
+    .sub{
+      margin:0 0 10px;
+      color:var(--muted);
+      font-size:14px;
+      line-height:1.65;
+    }
+
+    .chips{
+      display:flex;
+      flex-wrap:wrap;
+      gap:8px;
+    }
+    .chip{
+      background:rgba(255,255,255,.04);
+      border:1px solid rgba(255,255,255,.08);
+      color:var(--text);
+      border-radius:999px;
+      padding:8px 11px;
+      font-size:12px;
+      line-height:1.2;
+    }
+    .chip.good{ border-color:rgba(23,195,123,.42); color:#c9ffe6; }
+    .chip.warn{ border-color:rgba(246,183,60,.42); color:#fff0c7; }
+    .chip.bad{ border-color:rgba(255,93,115,.42); color:#ffd1d8; }
+
+    .stats{
+      display:grid;
+      grid-template-columns:repeat(3,minmax(0,1fr));
+      gap:10px;
+      margin-top:12px;
+    }
+    .stat{
+      background:var(--panel-2);
+      border:1px solid var(--line);
+      border-radius:16px;
+      padding:12px;
+      text-align:center;
+    }
+    .stat .num{
+      font-size:24px;
+      font-weight:900;
+      margin-bottom:4px;
+    }
+    .stat .label{
+      font-size:12px;
+      color:var(--muted);
+    }
+
+    .rule-list{
+      display:grid;
+      gap:10px;
+    }
+    .rule-card{
+      background:var(--panel-2);
+      border:1px solid var(--line);
+      border-radius:16px;
+      padding:12px;
+    }
+    .rule-card .ttl{
+      font-weight:800;
+      font-size:15px;
+      margin-bottom:6px;
+    }
+    .rule-card .desc{
+      color:var(--muted);
+      font-size:13px;
+      line-height:1.6;
+    }
+
+    .horse-list{
+      display:grid;
+      gap:12px;
+    }
+    .horse-card{
+      background:linear-gradient(180deg,rgba(255,255,255,.03),rgba(255,255,255,.015));
+      border:1px solid var(--line);
+      border-radius:18px;
+      padding:14px;
+    }
+    .horse-head{
+      display:flex;
+      justify-content:space-between;
+      align-items:flex-start;
+      gap:10px;
+      margin-bottom:10px;
+    }
+    .horse-name{
+      font-size:18px;
+      font-weight:900;
+      line-height:1.25;
+    }
+    .horse-no{
+      font-size:13px;
+      color:var(--accent);
+      font-weight:800;
+      margin-bottom:4px;
+    }
+    .horse-meta{
+      display:flex;
+      flex-wrap:wrap;
+      gap:6px;
+      margin-top:6px;
+    }
+    .tiny{
+      font-size:12px;
+      color:var(--muted);
+    }
+    .status{
+      border-radius:999px;
+      padding:8px 10px;
+      font-size:12px;
+      font-weight:900;
+      white-space:nowrap;
+    }
+    .status.pass{
+      background:rgba(23,195,123,.13);
+      color:#b9ffd9;
+      border:1px solid rgba(23,195,123,.35);
+    }
+    .status.cut{
+      background:rgba(255,93,115,.13);
+      color:#ffd2d8;
+      border:1px solid rgba(255,93,115,.35);
+    }
+
+    .info-grid{
+      display:grid;
+      grid-template-columns:repeat(2,minmax(0,1fr));
+      gap:10px;
+      margin-bottom:10px;
+    }
+    .info-box{
+      background:rgba(255,255,255,.03);
+      border:1px solid rgba(255,255,255,.06);
+      border-radius:14px;
+      padding:10px;
+    }
+    .info-box .label{
+      font-size:11px;
+      color:var(--muted);
+      margin-bottom:4px;
+    }
+    .info-box .value{
+      font-size:14px;
+      font-weight:700;
+      line-height:1.45;
+    }
+
+    .reason-list{
+      display:flex;
+      flex-wrap:wrap;
+      gap:8px;
+    }
+    .reason{
+      font-size:12px;
+      line-height:1.4;
+      background:rgba(255,93,115,.1);
+      border:1px solid rgba(255,93,115,.25);
+      color:#ffd0d7;
+      border-radius:12px;
+      padding:7px 9px;
+    }
+    .reason.pass-reason{
+      background:rgba(99,199,255,.09);
+      border:1px solid rgba(99,199,255,.22);
+      color:#d8f3ff;
+    }
+
+    .pace-box{
+      display:flex;
+      align-items:center;
+      justify-content:space-between;
+      gap:12px;
+      background:var(--panel-2);
+      border:1px solid var(--line);
+      border-radius:16px;
+      padding:12px;
+    }
+    .pace-label{
+      font-size:15px;
+      font-weight:800;
+    }
+    .pace-note{
+      color:var(--muted);
+      font-size:13px;
+      line-height:1.55;
+      margin-top:4px;
+    }
+    .pace-badge{
+      padding:10px 12px;
+      border-radius:999px;
+      background:rgba(99,199,255,.12);
+      border:1px solid rgba(99,199,255,.3);
+      color:#d6f1ff;
+      font-size:12px;
+      font-weight:900;
+      white-space:nowrap;
+    }
+
+    .metric-grid{
+      display:grid;
+      grid-template-columns:repeat(3,minmax(0,1fr));
+      gap:8px;
+      margin:10px 0 12px;
+    }
+    .metric{
+      background:var(--panel-2);
+      border:1px solid var(--line);
+      border-radius:14px;
+      padding:10px 8px;
+      text-align:center;
+    }
+    .metric .label{
+      font-size:11px;
+      color:var(--muted);
+      margin-bottom:7px;
+      line-height:1.4;
+      min-height:32px;
+    }
+    .symbol{
+      display:inline-flex;
+      align-items:center;
+      justify-content:center;
+      width:36px;
+      height:36px;
+      border-radius:50%;
+      font-size:18px;
+      font-weight:900;
+      margin:0 auto 6px;
+    }
+    .symbol.s-◎{
+      background:rgba(23,195,123,.16);
+      color:#c3ffe0;
+      border:1px solid rgba(23,195,123,.35);
+    }
+    .symbol.s-○{
+      background:rgba(99,199,255,.12);
+      color:#d6f1ff;
+      border:1px solid rgba(99,199,255,.35);
+    }
+    .symbol.s-△{
+      background:rgba(246,183,60,.12);
+      color:#fff0c7;
+      border:1px solid rgba(246,183,60,.3);
+    }
+    .symbol.s-×{
+      background:rgba(255,93,115,.12);
+      color:#ffd3d9;
+      border:1px solid rgba(255,93,115,.3);
+    }
+    .metric .point{
+      font-size:11px;
+      color:var(--muted);
+    }
+
+    .comment{
+      color:var(--muted);
+      font-size:13px;
+      line-height:1.7;
+      margin:0;
+    }
+
+    .rank-badge{
+      min-width:72px;
+      text-align:center;
+      border-radius:16px;
+      padding:9px 10px;
+      background:linear-gradient(135deg,rgba(99,199,255,.18),rgba(140,123,255,.16));
+      border:1px solid rgba(140,123,255,.28);
+      font-weight:900;
+      font-size:13px;
+    }
+
+    .result-top{
+      display:grid;
+      gap:12px;
+    }
+    .podium{
+      display:grid;
+      gap:10px;
+    }
+    .podium-card{
+      border-radius:18px;
+      padding:14px;
+      border:1px solid var(--line);
+      background:var(--panel-2);
+    }
+    .podium-card.first{
+      background:linear-gradient(135deg,rgba(99,199,255,.2),rgba(140,123,255,.22));
+      border-color:rgba(99,199,255,.35);
+    }
+    .podium-card .place{
+      font-size:12px;
+      font-weight:900;
+      color:var(--accent);
+      margin-bottom:6px;
+    }
+    .podium-card .name{
+      font-size:24px;
+      font-weight:900;
+      line-height:1.2;
+      margin-bottom:8px;
+    }
+    .podium-card .mini{
+      color:var(--muted);
+      font-size:13px;
+      line-height:1.6;
+    }
+
+    .verdict{
+      border-radius:20px;
+      padding:16px;
+      border:1px solid var(--line);
+      background:linear-gradient(180deg,rgba(255,255,255,.04),rgba(255,255,255,.02));
+    }
+    .verdict .label{
+      font-size:12px;
+      color:var(--muted);
+      margin-bottom:6px;
+      letter-spacing:.06em;
+      font-weight:800;
+    }
+    .verdict .main{
+      font-size:26px;
+      line-height:1.2;
+      font-weight:900;
+      margin-bottom:8px;
+    }
+    .verdict .text{
+      font-size:14px;
+      color:var(--muted);
+      line-height:1.7;
+      margin:0;
+    }
+
+    .footer-note{
+      color:var(--muted);
+      font-size:12px;
+      line-height:1.7;
+      padding:4px 2px 0;
+    }
+
+    @media (max-width:640px){
+      .hero h1{font-size:24px}
+      .metric-grid{grid-template-columns:repeat(3,minmax(0,1fr))}
+      .info-grid,.meta-grid,.stats{grid-template-columns:1fr 1fr}
+    }
+  </style>
+</head>
+<body>
+  <div class="app">
+    <header class="hero">
+      <div class="eyebrow">JRA GI / 2026 CUSTOM ELIMINATION PAGE</div>
+      <h1 id="heroTitle">皐月賞 2026</h1>
+      <p id="heroDesc">データでばっさり絞ってから、通過馬だけを自動比較する重賞向けの1ファイルHTML版です。</p>
+
+      <div class="meta-grid" id="heroMeta"></div>
+    </header>
+
+    <nav class="nav" aria-label="画面切り替え">
+      <button type="button" class="nav-btn active" data-screen="step1">STEP1</button>
+      <button type="button" class="nav-btn" data-screen="step2">STEP2</button>
+      <button type="button" class="nav-btn" data-screen="result">RESULT</button>
+    </nav>
+
+    <main>
+      <section class="screen active" id="screen-step1">
+        <div class="section">
+          <h2>STEP1｜データでばっさり切る</h2>
+          <p class="sub" id="step1Summary"></p>
+          <div class="chips" id="step1MetaChips"></div>
+          <div class="stats" id="step1Stats"></div>
+        </div>
+
+        <div class="section">
+          <h3>今回採用した消去ルール</h3>
+          <div class="rule-list" id="ruleList"></div>
+        </div>
+
+        <div class="section">
+          <h3>出走馬一覧</h3>
+          <div class="horse-list" id="step1HorseList"></div>
+        </div>
+      </section>
+
+      <section class="screen" id="screen-step2">
+        <div class="section">
+          <h2>STEP2｜通過馬だけを比較</h2>
+          <div class="pace-box">
+            <div>
+              <div class="pace-label" id="paceLabel">想定ペース：ミドル寄り</div>
+              <div class="pace-note" id="paceNote"></div>
+            </div>
+            <div class="pace-badge" id="paceBadge">比較開始</div>
+          </div>
+        </div>
+
+        <div class="section">
+          <h3>今回採用した比較項目</h3>
+          <div class="rule-list" id="metricRuleList"></div>
+        </div>
+
+        <div class="section">
+          <h3>通過馬ランキング参考</h3>
+          <div class="horse-list" id="step2HorseList"></div>
+        </div>
+      </section>
+
+      <section class="screen" id="screen-result">
+        <div class="section">
+          <h2>RESULT｜最終順位参考</h2>
+          <div class="result-top">
+            <div class="podium" id="podium"></div>
+            <div class="verdict">
+              <div class="label">FINAL JUDGE</div>
+              <div class="main" id="verdictMain"></div>
+              <p class="text" id="verdictText"></p>
+            </div>
+          </div>
+        </div>
+
+        <div class="section">
+          <h3>判定メモ</h3>
+          <p class="sub" id="resultMemo"></p>
+          <div class="footer-note">
+            このページは「差し替えやすさ」を優先した汎用構造です。<br>
+            他レースへ流用するときは、冒頭の <strong>raceMeta / step1Rules / horses / step2Config</strong> を主に差し替えてください。<br>
+            未確認項目は無理に埋めず、未確認のまま残す設計にしています。
+          </div>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <script>
+    /* =========================================================
+       2026 皐月賞 用データ定義
+       他レースへ流用する際は、基本的にこのブロックを差し替える
+    ========================================================== */
+
+    const raceMeta = {
+      raceName: "皐月賞",
+      year: 2026,
+      date: "2026-04-19",
+      course: "中山",
+      distance: "芝2000m",
+      surface: "芝",
+      grade: "GI",
+      fieldSize: 18,
+      confirmedRange: "18頭の枠順・馬番・騎手、各馬の前走情報、近走4角位置の参考情報まで確認済み",
+      unconfirmed: ["当日馬場", "最終馬体重", "最終オッズ"],
+      pace: {
+        label: "ミドル寄り",
+        note: "有力どころに前で運べる馬と中団差しの両方がいて、極端な前崩れよりは「勝負どころで置かれない機動力」を重視する想定です。"
+      }
+    };
+
+    const step1Rules = [
+      {
+        id: "rule-prev5",
+        title: "前走5着以下は消し",
+        description: "皐月賞は前走5着以下からの巻き返しが強くないため、ここは機械的に落とす。",
+        check: (horse) => horse.prevFinish >= 5
+      },
+      {
+        id: "rule-nongraded-no-achievement",
+        title: "前走がリステッド以下で、重賞3着内実績がない馬は消し",
+        description: "GIなので基礎能力水準を重視。前走がL以下で、重賞での裏付けがない馬はここでは厳しめに扱う。",
+        check: (horse) => horse.prevClassLevel <= 1 && !horse.gradedTop3
+      },
+      {
+        id: "rule-deep-closing",
+        title: "前走重賞で4角10番手以下、かつ前走3着以内でもない馬は消し",
+        description: "中山2000mらしく、勝負どころで後ろ過ぎた馬は不利。前走内容が後方一辺倒で着順も平凡なら消す。",
+        check: (horse) => horse.prevClassLevel >= 2 && horse.prevCorner4 >= 10 && horse.prevFinish >= 4
+      },
+      {
+        id: "rule-career6",
+        title: "キャリア6戦以上は消し",
+        description: "クラシック一冠目らしく、使い込まれ過ぎていない馬を優先する。",
+        check: (horse) => horse.careerStarts >= 6
+      }
+    ];
+
+    const step2Config = {
+      metrics: [
+        {
+          id: "courseDistance",
+          label: "コース距離適性",
+          reason: "中山芝2000mの機動力と小回り対応を最重視するため、最重要項目に設定。",
+          weight: 3
+        },
+        {
+          id: "paceStyle",
+          label: "流れ×脚質",
+          reason: "勝負どころで置かれない位置取り再現性が重要。前走4角位置や運び方を評価。",
+          weight: 2
+        },
+        {
+          id: "classAchievement",
+          label: "格・実績",
+          reason: "GIなので最後は実績差も無視できない。2歳GIや主要重賞の内容を加点材料にする。",
+          weight: 2
+        }
+      ],
+      symbolScoreMap: {
+        "◎": 2,
+        "○": 1,
+        "△": 0,
+        "×": -1
+      },
+      tieBreakOrder: ["courseDistance", "paceStyle", "classAchievement"]
+    };
+
+    const horses = [
+      {
+        draw: 1,
+        number: 1,
+        name: "カヴァレリッツォ",
+        age: 3,
+        sex: "牡",
+        jockey: "D.レーン",
+        prevRace: "朝日杯FS",
+        prevFinish: 1,
+        prevClass: "GI",
+        prevClassLevel: 4,
+        prevDistance: 1600,
+        prevCorner4: 8,
+        careerStarts: 3,
+        gradedTop3: true,
+        commentBase: "朝日杯FS勝ちの実績は最上位。ただし今回は初の2000mで、皐月賞向きの中距離適性はまだ証明前。",
+        step2: {
+          courseDistance: "△",
+          paceStyle: "○",
+          classAchievement: "◎",
+          note: "マイル王者の格は高いが、中山2000mで本当に良さが増すタイプかはまだ半信半疑。"
+        }
+      },
+      {
+        draw: 1,
+        number: 2,
+        name: "サウンドムーブ",
+        age: 3,
+        sex: "牡",
+        jockey: "団野大成",
+        prevRace: "スプリングS",
+        prevFinish: 4,
+        prevClass: "GII",
+        prevClassLevel: 3,
+        prevDistance: 1800,
+        prevCorner4: 13,
+        careerStarts: 4,
+        gradedTop3: true,
+        commentBase: "前走は重賞4着だが、4角13番手と位置取りが後ろ過ぎた。",
+        step2: {
+          courseDistance: "△",
+          paceStyle: "×",
+          classAchievement: "△",
+          note: "後方差し寄りで、皐月賞の機動力勝負に少し噛み合いづらい。"
+        }
+      },
+      {
+        draw: 2,
+        number: 3,
+        name: "サノノグレーター",
+        age: 3,
+        sex: "牡",
+        jockey: "田辺裕信",
+        prevRace: "スプリングS",
+        prevFinish: 5,
+        prevClass: "GII",
+        prevClassLevel: 3,
+        prevDistance: 1800,
+        prevCorner4: 13,
+        careerStarts: 5,
+        gradedTop3: false,
+        commentBase: "前走5着かつ4角13番手で、皐月賞向きの位置取り再現性が弱い。",
+        step2: {
+          courseDistance: "△",
+          paceStyle: "×",
+          classAchievement: "△",
+          note: "今回はSTEP1で消し。"
+        }
+      },
+      {
+        draw: 2,
+        number: 4,
+        name: "ロブチェン",
+        age: 3,
+        sex: "牡",
+        jockey: "松山弘平",
+        prevRace: "共同通信杯",
+        prevFinish: 3,
+        prevClass: "GIII",
+        prevClassLevel: 2,
+        prevDistance: 1800,
+        prevCorner4: 4,
+        careerStarts: 3,
+        gradedTop3: true,
+        commentBase: "ホープフルS勝ちで中山2000m適性の裏付けがある。前走も共同通信杯3着で大きく崩れていない。",
+        step2: {
+          courseDistance: "◎",
+          paceStyle: "○",
+          classAchievement: "◎",
+          note: "中山2000m実績とGI実績の両方を持つ、もっとも皐月賞型に近い一頭。"
+        }
+      },
+      {
+        draw: 3,
+        number: 5,
+        name: "アスクエジンバラ",
+        age: 3,
+        sex: "牡",
+        jockey: "岩田康誠",
+        prevRace: "スプリングS",
+        prevFinish: 2,
+        prevClass: "GII",
+        prevClassLevel: 3,
+        prevDistance: 1800,
+        prevCorner4: 10,
+        careerStarts: 5,
+        gradedTop3: true,
+        commentBase: "ホープフル3着、京都2歳S2着、スプリングS2着と、中距離重賞で崩れにくい。",
+        step2: {
+          courseDistance: "◎",
+          paceStyle: "○",
+          classAchievement: "○",
+          note: "2000m近辺の重賞でしっかり戦えており、大崩れしにくいタイプ。"
+        }
+      },
+      {
+        draw: 3,
+        number: 6,
+        name: "フォルテアンジェロ",
+        age: 3,
+        sex: "牡",
+        jockey: "荻野極",
+        prevRace: "ホープフルS",
+        prevFinish: 2,
+        prevClass: "GI",
+        prevClassLevel: 4,
+        prevDistance: 2000,
+        prevCorner4: 4,
+        careerStarts: 3,
+        gradedTop3: true,
+        commentBase: "ホープフルS2着で中山2000mの実績あり。ここでも条件適性は高い。",
+        step2: {
+          courseDistance: "◎",
+          paceStyle: "○",
+          classAchievement: "○",
+          note: "舞台適性の裏付けは十分。極端に目立つ戦績ではないが皐月賞では組みやすい。"
+        }
+      },
+      {
+        draw: 4,
+        number: 7,
+        name: "ロードフィレール",
+        age: 3,
+        sex: "牡",
+        jockey: "武豊",
+        prevRace: "若葉S",
+        prevFinish: 2,
+        prevClass: "L",
+        prevClassLevel: 1,
+        prevDistance: 2000,
+        prevCorner4: 2,
+        careerStarts: 3,
+        gradedTop3: false,
+        commentBase: "若葉S2着で権利取り。ただし重賞3着内の実績はまだない。",
+        step2: {
+          courseDistance: "○",
+          paceStyle: "○",
+          classAchievement: "△",
+          note: "今回はSTEP1で消し。"
+        }
+      },
+      {
+        draw: 4,
+        number: 8,
+        name: "マテンロウゲイル",
+        age: 3,
+        sex: "牡",
+        jockey: "横山和生",
+        prevRace: "若葉S",
+        prevFinish: 1,
+        prevClass: "L",
+        prevClassLevel: 1,
+        prevDistance: 2000,
+        prevCorner4: 6,
+        careerStarts: 4,
+        gradedTop3: false,
+        commentBase: "若葉S勝ちで中山も京成杯2着と悪くないが、重賞勝ち級の裏付けはまだ弱い。",
+        step2: {
+          courseDistance: "○",
+          paceStyle: "○",
+          classAchievement: "△",
+          note: "今回はSTEP1で消し。"
+        }
+      },
+      {
+        draw: 5,
+        number: 9,
+        name: "ライヒスアドラー",
+        age: 3,
+        sex: "牡",
+        jockey: "佐々木大輔",
+        prevRace: "弥生賞ディープインパクト記念",
+        prevFinish: 2,
+        prevClass: "GII",
+        prevClassLevel: 3,
+        prevDistance: 2000,
+        prevCorner4: 5,
+        careerStarts: 3,
+        gradedTop3: true,
+        commentBase: "弥生賞2着で中山2000mへの対応は証明済み。位置取りも皐月賞向き。",
+        step2: {
+          courseDistance: "◎",
+          paceStyle: "○",
+          classAchievement: "○",
+          note: "皐月賞と同舞台の前哨戦で形を作れているのは強み。"
+        }
+      },
+      {
+        draw: 5,
+        number: 10,
+        name: "ラージアンサンブル",
+        age: 3,
+        sex: "牡",
+        jockey: "高杉吏麒",
+        prevRace: "すみれS",
+        prevFinish: 1,
+        prevClass: "L",
+        prevClassLevel: 1,
+        prevDistance: 2200,
+        prevCorner4: 6,
+        careerStarts: 5,
+        gradedTop3: false,
+        commentBase: "すみれS勝ちだが、重賞3着内の裏付けはない。",
+        step2: {
+          courseDistance: "△",
+          paceStyle: "△",
+          classAchievement: "△",
+          note: "今回はSTEP1で消し。"
+        }
+      },
+      {
+        draw: 6,
+        number: 11,
+        name: "パントルナイーフ",
+        age: 3,
+        sex: "牡",
+        jockey: "C.ルメール",
+        prevRace: "東京スポーツ杯2歳S",
+        prevFinish: 1,
+        prevClass: "GII",
+        prevClassLevel: 3,
+        prevDistance: 1800,
+        prevCorner4: 4,
+        careerStarts: 3,
+        gradedTop3: true,
+        commentBase: "東スポ杯勝ち。中山1800mでの勝ち上がりもあり、機動力は評価しやすい。",
+        step2: {
+          courseDistance: "◎",
+          paceStyle: "○",
+          classAchievement: "○",
+          note: "2000mの実戦は未経験だが、中山向きの運びと重賞勝ちで大きく崩れにくい。"
+        }
+      },
+      {
+        draw: 6,
+        number: 12,
+        name: "グリーンエナジー",
+        age: 3,
+        sex: "牡",
+        jockey: "戸崎圭太",
+        prevRace: "京成杯",
+        prevFinish: 1,
+        prevClass: "GIII",
+        prevClassLevel: 2,
+        prevDistance: 2000,
+        prevCorner4: 10,
+        careerStarts: 3,
+        gradedTop3: true,
+        commentBase: "京成杯勝ちで中山2000m実績あり。舞台適性の裏付けは明確。",
+        step2: {
+          courseDistance: "◎",
+          paceStyle: "△",
+          classAchievement: "○",
+          note: "コース適性は高いが、前走はやや後ろからで、皐月賞の流れで同じ形だと届き切るかは課題。"
+        }
+      },
+      {
+        draw: 7,
+        number: 13,
+        name: "アクロフェイズ",
+        age: 3,
+        sex: "牡",
+        jockey: "西村淳也",
+        prevRace: "スプリングS",
+        prevFinish: 3,
+        prevClass: "GII",
+        prevClassLevel: 3,
+        prevDistance: 1800,
+        prevCorner4: 8,
+        careerStarts: 5,
+        gradedTop3: true,
+        commentBase: "スプリングS3着で最低限のトライアル実績あり。若駒S2着からも距離はこなせる。",
+        step2: {
+          courseDistance: "○",
+          paceStyle: "○",
+          classAchievement: "△",
+          note: "大きな強調材料まではないが、皐月賞向きの範囲にはいる。"
+        }
+      },
+      {
+        draw: 7,
+        number: 14,
+        name: "ゾロアストロ",
+        age: 3,
+        sex: "牡",
+        jockey: "岩田望来",
+        prevRace: "きさらぎ賞",
+        prevFinish: 1,
+        prevClass: "GIII",
+        prevClassLevel: 2,
+        prevDistance: 1800,
+        prevCorner4: 4,
+        careerStarts: 5,
+        gradedTop3: true,
+        commentBase: "きさらぎ賞勝ちで重賞実績は十分。ただし中山2000mの直結度では少し評価を落とす。",
+        step2: {
+          courseDistance: "△",
+          paceStyle: "○",
+          classAchievement: "○",
+          note: "能力はあるが、ベストがそのまま中山2000mかはまだ断定しにくい。"
+        }
+      },
+      {
+        draw: 7,
+        number: 15,
+        name: "リアライズシリウス",
+        age: 3,
+        sex: "牡",
+        jockey: "津村明秀",
+        prevRace: "共同通信杯",
+        prevFinish: 1,
+        prevClass: "GIII",
+        prevClassLevel: 2,
+        prevDistance: 1800,
+        prevCorner4: 2,
+        careerStarts: 4,
+        gradedTop3: true,
+        commentBase: "共同通信杯勝ち。先行気味に運べるのは皐月賞では大きな武器。",
+        step2: {
+          courseDistance: "△",
+          paceStyle: "◎",
+          classAchievement: "○",
+          note: "機動力は高いが、主戦績が左回り寄りで中山2000mの絶対的な裏付けまではない。"
+        }
+      },
+      {
+        draw: 8,
+        number: 16,
+        name: "アルトラムス",
+        age: 3,
+        sex: "牡",
+        jockey: "横山武史",
+        prevRace: "毎日杯",
+        prevFinish: 1,
+        prevClass: "GIII",
+        prevClassLevel: 2,
+        prevDistance: 1800,
+        prevCorner4: 5,
+        careerStarts: 3,
+        gradedTop3: true,
+        commentBase: "毎日杯勝ちで勢いはあるが、2000m実績はまだない。",
+        step2: {
+          courseDistance: "△",
+          paceStyle: "○",
+          classAchievement: "△",
+          note: "勢いは評価できるが、皐月賞で問われる持続力寄りの2000m適性はこれから。"
+        }
+      },
+      {
+        draw: 8,
+        number: 17,
+        name: "アドマイヤクワッズ",
+        age: 3,
+        sex: "牡",
+        jockey: "坂井瑠星",
+        prevRace: "弥生賞ディープインパクト記念",
+        prevFinish: 3,
+        prevClass: "GII",
+        prevClassLevel: 3,
+        prevDistance: 2000,
+        prevCorner4: 2,
+        careerStarts: 4,
+        gradedTop3: true,
+        commentBase: "弥生賞3着で中山2000m対応は見せた。朝日杯3着、デイリー杯勝ちで実績もある。",
+        step2: {
+          courseDistance: "○",
+          paceStyle: "○",
+          classAchievement: "○",
+          note: "大崩れしにくいバランス型。絶対的な中山2000m巧者というほどではないが圏内。"
+        }
+      },
+      {
+        draw: 8,
+        number: 18,
+        name: "バステール",
+        age: 3,
+        sex: "牡",
+        jockey: "川田将雅",
+        prevRace: "弥生賞ディープインパクト記念",
+        prevFinish: 1,
+        prevClass: "GII",
+        prevClassLevel: 3,
+        prevDistance: 2000,
+        prevCorner4: 8,
+        careerStarts: 3,
+        gradedTop3: true,
+        commentBase: "弥生賞勝ちで中山2000m適性は十分。大外枠は気になるが、舞台実績そのものは高い。",
+        step2: {
+          courseDistance: "◎",
+          paceStyle: "△",
+          classAchievement: "○",
+          note: "舞台実績は強いが、8枠18番で運びのロスが増えやすいぶん、ペース評価は少し下げる。"
+        }
+      }
+    ];
+
+    /* =========================================================
+       ロジック
+    ========================================================== */
+
+    function formatRaceTitle(meta){
+      return `${meta.raceName} ${meta.year}`;
+    }
+
+    function getHeroMetaItems(meta){
+      return [
+        { label: "開催日", value: meta.date },
+        { label: "開催場", value: meta.course },
+        { label: "距離", value: meta.distance },
+        { label: "グレード", value: meta.grade }
+      ];
+    }
+
+    function evaluateStep1Horse(horse){
+      const reasons = [];
+
+      step1Rules.forEach(rule => {
+        if(rule.check(horse)){
+          reasons.push(rule.title);
+        }
+      });
+
+      return {
+        ...horse,
+        isPass: reasons.length === 0,
+        cutReasons: reasons
+      };
+    }
+
+    function symbolBasePoint(symbol){
+      return step2Config.symbolScoreMap[symbol] ?? 0;
+    }
+
+    function metricWeightedPoint(symbol, weight){
+      return symbolBasePoint(symbol) * weight;
+    }
+
+    function evaluateStep2Horse(horse){
+      const metricPoints = {};
+      let total = 0;
+
+      step2Config.metrics.forEach(metric => {
+        const symbol = horse.step2[metric.id];
+        const point = metricWeightedPoint(symbol, metric.weight);
+        metricPoints[metric.id] = {
+          symbol,
+          base: symbolBasePoint(symbol),
+          weighted: point,
+          weight: metric.weight
+        };
+        total += point;
+      });
+
+      return {
+        ...horse,
+        metricPoints,
+        totalPoint: total
+      };
+    }
+
+    function compareWithTieBreak(a, b){
+      if(b.totalPoint !== a.totalPoint){
+        return b.totalPoint - a.totalPoint;
+      }
+
+      for(const metricId of step2Config.tieBreakOrder){
+        const aVal = a.metricPoints[metricId].weighted;
+        const bVal = b.metricPoints[metricId].weighted;
+        if(bVal !== aVal){
+          return bVal - aVal;
+        }
+      }
+
+      return a.number - b.number;
+    }
+
+    function rankStep2(horsesStep2){
+      const sorted = [...horsesStep2].sort(compareWithTieBreak);
+      return sorted.map((horse, index) => ({
+        ...horse,
+        rank: index + 1
+      }));
+    }
+
+    function getVerdict(ranked){
+      if(ranked.length === 0){
+        return {
+          main: "見送り寄り",
+          text: "通過馬が少なすぎるため、比較材料不足です。"
+        };
+      }
+
+      const first = ranked[0];
+      const second = ranked[1];
+      const third = ranked[2];
+
+      if(!second){
+        return {
+          main: "本命候補あり",
+          text: `${first.name} が単独気味に残りました。`
+        };
+      }
+
+      if(first.totalPoint === second.totalPoint){
+        return {
+          main: "接戦",
+          text: `1位候補が同点です。${first.name} と ${second.name} は、採点上かなり近い評価になりました。`
+        };
+      }
+
+      if(third && (first.totalPoint - third.totalPoint) <= 2){
+        return {
+          main: "見送り寄り",
+          text: "上位が密集しています。能力差より条件差で着順が入れ替わる余地が大きい並びです。"
+        };
+      }
+
+      return {
+        main: "本命候補あり",
+        text: `${first.name} が一歩リード。2位以下との差は大きくありませんが、現時点では最上位候補です。`
+      };
+    }
+
+    function symbolClass(symbol){
+      return `s-${symbol}`;
+    }
+
+    function createEl(tag, className, text){
+      const el = document.createElement(tag);
+      if(className) el.className = className;
+      if(text !== undefined) el.textContent = text;
+      return el;
+    }
+
+    function renderHero(){
+      document.getElementById("heroTitle").textContent = formatRaceTitle(raceMeta);
+      document.getElementById("heroDesc").textContent =
+        `${raceMeta.course}・${raceMeta.distance}・${raceMeta.grade}。${raceMeta.confirmedRange}。未確認: ${raceMeta.unconfirmed.join(" / ")}`;
+
+      const heroMeta = document.getElementById("heroMeta");
+      heroMeta.innerHTML = "";
+      getHeroMetaItems(raceMeta).forEach(item => {
+        const card = createEl("div", "meta-card");
+        card.innerHTML = `
+          <div class="label">${item.label}</div>
+          <div class="value">${item.value}</div>
+        `;
+        heroMeta.appendChild(card);
+      });
+    }
+
+    function renderStep1(evaluated){
+      document.getElementById("step1Summary").textContent =
+        "皐月賞らしく『前走の格』『前走着順』『勝負どころの位置取り』『使われ方』を重視して、まずは機械的にふるいにかけます。";
+
+      const metaChips = document.getElementById("step1MetaChips");
+      metaChips.innerHTML = "";
+      [
+        `レース: ${raceMeta.raceName}`,
+        `開催: ${raceMeta.date} ${raceMeta.course}`,
+        `条件: ${raceMeta.distance} ${raceMeta.grade}`,
+        `未確認: ${raceMeta.unconfirmed.join(" / ")}`
+      ].forEach(text => metaChips.appendChild(createEl("div", "chip", text)));
+
+      const total = evaluated.length;
+      const cut = evaluated.filter(h => !h.isPass).length;
+      const pass = evaluated.filter(h => h.isPass).length;
+
+      const step1Stats = document.getElementById("step1Stats");
+      step1Stats.innerHTML = "";
+      [
+        { num: total, label: "出走頭数" },
+        { num: cut, label: "消去頭数" },
+        { num: pass, label: "通過頭数" }
+      ].forEach(item => {
+        const stat = createEl("div", "stat");
+        stat.innerHTML = `<div class="num">${item.num}</div><div class="label">${item.label}</div>`;
+        step1Stats.appendChild(stat);
+      });
+
+      const ruleList = document.getElementById("ruleList");
+      ruleList.innerHTML = "";
+      step1Rules.forEach((rule, index) => {
+        const card = createEl("div", "rule-card");
+        card.innerHTML = `
+          <div class="ttl">RULE ${index + 1}｜${rule.title}</div>
+          <div class="desc">${rule.description}</div>
+        `;
+        ruleList.appendChild(card);
+      });
+
+      const horseList = document.getElementById("step1HorseList");
+      horseList.innerHTML = "";
+
+      evaluated.forEach(horse => {
+        const card = createEl("article", "horse-card");
+
+        const reasonHtml = horse.isPass
+          ? `<div class="reason pass-reason">通過理由: 強い消し条件には該当せず</div>`
+          : horse.cutReasons.map(reason => `<div class="reason">${reason}</div>`).join("");
+
+        card.innerHTML = `
+          <div class="horse-head">
+            <div>
+              <div class="horse-no">${horse.draw}枠 ${horse.number}番</div>
+              <div class="horse-name">${horse.name}</div>
+              <div class="horse-meta">
+                <span class="chip">${horse.sex}${horse.age}</span>
+                <span class="chip">${horse.jockey}</span>
+              </div>
+            </div>
+            <div class="status ${horse.isPass ? "pass" : "cut"}">${horse.isPass ? "通過" : "消し"}</div>
+          </div>
+
+          <div class="info-grid">
+            <div class="info-box">
+              <div class="label">前走</div>
+              <div class="value">${horse.prevRace} ${horse.prevFinish}着</div>
+            </div>
+            <div class="info-box">
+              <div class="label">参考データ</div>
+              <div class="value">キャリア${horse.careerStarts}戦 / 前走4角 ${horse.prevCorner4}番手</div>
+            </div>
+          </div>
+
+          <p class="comment">${horse.commentBase}</p>
+          <div class="reason-list" style="margin-top:10px;">${reasonHtml}</div>
+        `;
+
+        horseList.appendChild(card);
+      });
+    }
+
+    function renderStep2(ranked){
+      document.getElementById("paceLabel").textContent = `想定ペース：${raceMeta.pace.label}`;
+      document.getElementById("paceNote").textContent = raceMeta.pace.note;
+      document.getElementById("paceBadge").textContent = `${ranked.length}頭を比較`;
+
+      const metricRuleList = document.getElementById("metricRuleList");
+      metricRuleList.innerHTML = "";
+      step2Config.metrics.forEach((metric, index) => {
+        const card = createEl("div", "rule-card");
+        card.innerHTML = `
+          <div class="ttl">METRIC ${index + 1}｜${metric.label}（重要度 ${metric.weight}）</div>
+          <div class="desc">${metric.reason}</div>
+        `;
+        metricRuleList.appendChild(card);
+      });
+
+      const step2HorseList = document.getElementById("step2HorseList");
+      step2HorseList.innerHTML = "";
+
+      ranked.forEach(horse => {
+        const card = createEl("article", "horse-card");
+
+        const metricHtml = step2Config.metrics.map(metric => {
+          const metricData = horse.metricPoints[metric.id];
+          return `
+            <div class="metric">
+              <div class="label">${metric.label}</div>
+              <div class="symbol ${symbolClass(metricData.symbol)}">${metricData.symbol}</div>
+              <div class="point">${metricData.weighted}点</div>
+            </div>
+          `;
+        }).join("");
+
+        card.innerHTML = `
+          <div class="horse-head">
+            <div>
+              <div class="horse-no">${horse.draw}枠 ${horse.number}番</div>
+              <div class="horse-name">${horse.name}</div>
+              <div class="horse-meta">
+                <span class="chip">${horse.jockey}</span>
+                <span class="chip">合計 ${horse.totalPoint}点</span>
+              </div>
+            </div>
+            <div class="rank-badge">${horse.rank}位</div>
+          </div>
+
+          <div class="metric-grid">${metricHtml}</div>
+          <p class="comment">${horse.step2.note}</p>
+        `;
+
+        step2HorseList.appendChild(card);
+      });
+    }
+
+    function renderResult(ranked, verdict){
+      const podium = document.getElementById("podium");
+      podium.innerHTML = "";
+
+      const top3 = ranked.slice(0, 3);
+      top3.forEach((horse, idx) => {
+        const card = createEl("div", `podium-card ${idx === 0 ? "first" : ""}`);
+        const labels = ["1位候補", "2位候補", "3位候補"];
+        card.innerHTML = `
+          <div class="place">${labels[idx]}</div>
+          <div class="name">${horse.name}</div>
+          <div class="mini">
+            ${horse.draw}枠${horse.number}番 / ${horse.jockey}<br>
+            合計点: ${horse.totalPoint}点<br>
+            コース距離 ${horse.step2.courseDistance} / 流れ×脚質 ${horse.step2.paceStyle} / 格・実績 ${horse.step2.classAchievement}
+          </div>
+        `;
+        podium.appendChild(card);
+      });
+
+      document.getElementById("verdictMain").textContent = verdict.main;
+      document.getElementById("verdictText").textContent = verdict.text;
+
+      const first = ranked[0];
+      const second = ranked[1];
+      const third = ranked[2];
+
+      let memo = "";
+      if(first){
+        memo += `最上位は ${first.name}。`;
+      }
+      if(second){
+        memo += ` 2位候補は ${second.name}。`;
+      }
+      if(third){
+        memo += ` 3位候補は ${third.name}。`;
+      }
+      memo += " 同点時は「コース距離適性 → 流れ×脚質 → 格・実績」の順で処理しています。";
+      document.getElementById("resultMemo").textContent = memo;
+    }
+
+    function switchScreen(screenKey){
+      document.querySelectorAll(".screen").forEach(screen => {
+        screen.classList.toggle("active", screen.id === `screen-${screenKey}`);
+      });
+
+      document.querySelectorAll(".nav-btn").forEach(btn => {
+        btn.classList.toggle("active", btn.dataset.screen === screenKey);
+      });
+
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    }
+
+    function init(){
+      renderHero();
+
+      const step1Evaluated = horses.map(evaluateStep1Horse);
+      const passed = step1Evaluated.filter(h => h.isPass);
+      const step2Evaluated = passed.map(evaluateStep2Horse);
+      const ranked = rankStep2(step2Evaluated);
+      const verdict = getVerdict(ranked);
+
+      renderStep1(step1Evaluated);
+      renderStep2(ranked);
+      renderResult(ranked, verdict);
+
+      document.querySelectorAll(".nav-btn").forEach(btn => {
+        btn.addEventListener("click", () => {
+          switchScreen(btn.dataset.screen);
+        });
+      });
+    }
+
+    document.addEventListener("DOMContentLoaded", init);
+  </script>
+</body>
+</html>
